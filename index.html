@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNO KING</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:20px;color:#ffd45b}
+h1{font-size:32px;margin:5px}
+small{color:#aaa}
+.menu{display:flex;justify-content:center;gap:10px;margin:15px}
+button{
+ border:0;padding:12px 17px;border-radius:12px;
+ background:#27334b;color:white;font-weight:bold;
+}
+button.active{background:#ffd45b;color:#151515}
+.table{
+ width:94%;max-width:480px;margin:15px auto;
+ height:380px;border:7px solid #b58a42;
+ border-radius:45%;background:radial-gradient(#24845d,#10503d);
+ display:flex;flex-direction:column;
+ justify-content:space-between;padding:17px 8px;
+}
+.player{font-size:13px}
+.cards{font-size:20px;letter-spacing:3px}
+.center{display:flex;justify-content:center;gap:12px}
+.card{
+ width:54px;height:78px;border:3px solid white;
+ border-radius:10px;display:grid;place-items:center;
+ font-size:25px;font-weight:bold;color:white;
+ box-shadow:2px 4px 7px #111;
+}
+.red{background:#e63946}
+.blue{background:#2879d8}
+.green{background:#209b60}
+.yellow{background:#e5b82d;color:#222}
+.hand{display:flex;justify-content:center;gap:6px;
+ flex-wrap:wrap;margin:20px 5px}
+.hand .card{width:48px;height:72px;cursor:pointer}
+.card:active{transform:translateY(-8px)}
+#status{color:#ffd45b;margin:12px}
+.chat{
+ max-width:480px;margin:15px auto;padding:12px;
+ background:#202b40;border-radius:15px;
+}
+.chat input{
+ width:65%;padding:12px;border-radius:10px;
+ border:0;background:#111a2a;color:white;
+}
+#messages{font-size:13px;min-height:25px;color:#ddd}
+</style>
+</head>
+<body>
+
+<header>
+<h1>👑 UNO KING</h1>
+<small>PLAY TOGETHER • WIN TOGETHER</small>
+</header>
+
+<div class="menu">
+<button class="active" onclick="setMode('SOLO',this)">SOLO</button>
+<button onclick="setMode('TEAM 2 VS 2',this)">TEAM 2 VS 2</button>
+</div>
+
+<div class="table">
+ <div class="player">👑 PLAYER 2
+ <div class="cards">🂠 🂠 🂠 🂠</div></div>
+
+ <div class="player">👑 PLAYER 3</div>
+
+ <div class="center">
+ <div class="card blue">7</div>
+ <div class="card red" id="topCard">5</div>
+ </div>
+
+ <div class="player">👑 PLAYER 4</div>
+
+ <div class="player">👤 YOU
+ <div class="cards">YOUR TURN</div></div>
+</div>
+
+<div id="status">Choose your card!</div>
+
+<div class="hand" id="hand">
+ <div class="card red" onclick="play(this)">2</div>
+ <div class="card blue" onclick="play(this)">5</div>
+ <div class="card green" onclick="play(this)">8</div>
+ <div class="card yellow" onclick="play(this)">3</div>
+ <div class="card red" onclick="play(this)">9</div>
+</div>
+
+<div class="chat">
+ <div id="messages">💬 Game Chat</div>
+ <input id="message" placeholder="Write a message...">
+ <button onclick="sendMsg()">Send</button>
+ <div style="margin-top:12px">
+ <button onclick="emoji('😂')">😂</button>
+ <button onclick="emoji('❤️')">❤️</button>
+ <button onclick="emoji('🔥')">🔥</button>
+ <button onclick="emoji('👏')">👏</button>
+ </div>
+</div>
+
+<script>
+function setMode(name,btn){
+ document.querySelectorAll('.menu button')
+ .forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('status').innerText=
+ name+' selected!';
+}
+
+function play(card){
+ let top=document.getElementById('topCard');
+ top.className='card '+card.classList[1];
+ top.innerText=card.innerText;
+ card.remove();
+ document.getElementById('status').innerText=
+ 'Card played! Demo mode.';
+}
+
+function sendMsg(){
+ let input=document.getElementById('message');
+ if(input.value.trim()){
+ document.getElementById('messages').innerText=
+ '💬 You: '+input.value;
+ input.value='';
+ }
+}
+
+function emoji(e){
+ document.getElementById('messages').innerText=e;
+}
+</script>
+</body>
+</html>
