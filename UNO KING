@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNO KING - Royal Rewards</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090c15;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:23px 10px;
+ background:linear-gradient(120deg,#171525,#33230e,#111);
+ border-bottom:1px solid #a77a32;
+}
+.logo{font-size:30px;color:#ffd66c;font-weight:bold}
+.subtitle{font-size:10px;letter-spacing:3px;color:#aaa}
+.container{max-width:650px;margin:auto;padding:15px}
+.card{
+ background:linear-gradient(145deg,#202033,#111522);
+ border:1px solid #594626;
+ border-radius:18px;padding:17px;margin-bottom:16px;
+ box-shadow:0 8px 20px #0008;
+}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{
+ width:70px;height:70px;border-radius:50%;
+ display:grid;place-items:center;font-size:35px;
+ background:linear-gradient(135deg,#f5d16a,#9a5c19);
+ border:3px solid #ffe7a1;
+}
+.gold{color:#ffd36a}
+.muted{color:#9ba4b8;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+.stat{
+ background:#111827;padding:12px 5px;
+ border-radius:12px;text-align:center;
+}
+.stat b{display:block;color:#ffda7a;font-size:18px}
+.stat small{color:#aaa;font-size:10px}
+.progress{
+ height:12px;background:#303447;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#a66a17,#ffe28b)}
+button{
+ border:0;border-radius:11px;padding:12px;
+ background:linear-gradient(135deg,#f5d37b,#a66c20);
+ color:#241708;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap;background:#273047;color:white}
+.tabs button.active{background:#eac467;color:#211709}
+.reward{
+ display:flex;align-items:center;gap:12px;
+ background:#151d2e;border-radius:13px;
+ padding:12px;margin:9px 0;
+}
+.reward .icon{font-size:30px}
+.reward .info{flex:1}
+.reward b{font-size:13px}
+.reward small{display:block;color:#aaa;margin-top:5px;font-size:11px}
+.reward button{font-size:11px;padding:9px}
+.vip{
+ background:linear-gradient(130deg,#38230c,#191725);
+ border:1px solid #d1a74e;
+ border-radius:15px;padding:15px;margin:10px 0;
+ display:flex;align-items:center;gap:12px;
+}
+.vipicon{font-size:32px}
+.vipinfo{flex:1}
+.vipinfo b{color:#ffd77b}
+.vipinfo small{display:block;color:#aaa;margin-top:5px}
+.sectiontitle{color:#ffdb86;font-size:18px}
+.notice{font-size:11px;color:#909bad;line-height:1.6}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">👑 UNO KING</div>
+ <div class="subtitle">ROYAL LEVEL & REWARD SYSTEM</div>
+</header>
+
+<div class="container">
+
+<section class="card">
+ <div class="profile">
+  <div class="avatar" id="avatar">👑</div>
+  <div>
+   <b id="player">KING PLAYER</b>
+   <p class="gold" id="level">LEVEL 1</p>
+   <span class="muted" id="vipname">VIP 0 • NORMAL MEMBER</span>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><b id="coins">0</b><small>🪙 COINS</small></div>
+  <div class="stat"><b id="xp">0</b><small>⭐ XP</small></div>
+  <div class="stat"><b id="vipnum">0</b><small>👑 VIP</small></div>
+ </div>
+
+ <p class="muted">LEVEL PROGRESS</p>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <p class="muted" id="progressText">0 / 100 XP</p>
+ <button onclick="playReward()">🎮 Demo Match Reward</button>
+ <button onclick="claimDaily()">🎁 Daily Bonus</button>
+</section>
+
+<div class="tabs">
+ <button class="active" onclick="show('rewards',this)">Rewards</button>
+ <button onclick="show('vip',this)">VIP Club</button>
+ <button onclick="show('shop',this)">Royal Shop</button>
+ <button onclick="show('collection',this)">My Items</button>
+</div>
+
+<section id="rewards" class="card">
+ <h2 class="sectiontitle">🏆 Level Rewards</h2>
+ <p class="muted">Play matches, collect XP and unlock royal gifts.</p>
+ <div id="rewardlist"></div>
+</section>
+
+<section id="vip" class="card hidden">
+ <h2 class="sectiontitle">👑 VIP ROYAL CLUB</h2>
+ <p class="muted">10 exclusive membership levels.</p>
+ <div id="viplist"></div>
+</section>
+
+<section id="shop" class="card hidden">
+ <h2 class="sectiontitle">🛍️ Royal Shop</h2>
+ <p class="muted">Spend your coins on exclusive decorations.</p>
+ <div id="shoplist"></div>
+</section>
+
+<section id="collection" class="card hidden">
+ <h2 class="sectiontitle">🎒 My Collection</h2>
+ <div id="items"></div>
+</section>
+
+<p class="notice">
+UNO KING • ROYAL GAMING EXPERIENCE<br>
+Demo version: Coins, purchases and rewards are stored locally.
+They are not real-money transactions.
+</p>
+
+</div>
+
+<script>
+let data={
+ level:1,xp:0,coins:500,vip:0,
+ owned:["👑 Basic Crown"],
+ daily:false
+};
+
+const gifts=[
+ ["🪙","100 Coins",100],
+ ["👑","Silver Crown",0],
+ ["🌸","Royal Flower",0],
+ ["🧢","Golden Cap",0],
+ ["🪙","250 Coins",250],
+ ["🪽","Golden Wings",0],
+ ["💎","Diamond Frame",0],
+ ["🌹","Royal Rose",0],
+ ["👑","King Crown",0],
+ ["🐉","Dragon Avatar",0]
+];
+
+const shop=[
+ ["👑","Royal Crown",300],
+ ["🧢","Golden Cap",250],
+ ["🪽","Angel Wings",500],
+ ["🌸","Flower Aura",200],
+ ["💎","Diamond Frame",800],
+ ["🦅","Eagle Wings",1000],
+ ["🌹","Rose Crown",400],
+ ["🐉","Dragon Avatar",1200],
+ ["✨","Golden Aura",600],
+ ["🏵️","Royal Badge",350]
+];
+
+function save(){
+ localStorage.setItem("unoKingRewards",JSON.stringify(data));
+}
+function load(){
+ try{
+ let old=localStorage.getItem("unoKingRewards");
+ if(old)data={...data,...JSON.parse(old)};
+ }catch(e){}
+}
+function update(){
+ document.getElementById("coins").textContent=data.coins;
+ document.getElementById("xp").textContent=data.xp;
+ document.getElementById("level").textContent="LEVEL "+data.level;
+ document.getElementById("vipnum").textContent=data.vip;
+ document.getElementById("vipname").textContent=
+ data.vip?"VIP "+data.vip+" • ROYAL MEMBER":"VIP 0 • NORMAL MEMBER";
+ document.getElementById("bar").style.width=data.xp+"%";
+ document.getElementById("progressText").textContent=data.xp+" / 100 XP";
+ renderRewards();
+ renderShop();
+ renderVIP();
+ renderItems();
+ save();
+}
+function addXP(amount){
+ data.xp+=amount;
+ while(data.xp>=100){
+  data.xp-=100;
+  data.level++;
+  data.coins+=100;
+  alert("👑 LEVEL UP! LEVEL "+data.level+" • 100 Coins received!");
+ }
+}
+function playReward(){
+ let earned=50;
+ data.coins+=earned;
+ addXP(25);
+ alert("🎮 Match reward: +50 Coins and +25 XP!");
+ update();
+}
+function claimDaily(){
+ if(data.daily){
+  alert("Daily bonus already claimed!");
+  return;
+ }
+ data.daily=true;
+ data.coins+=100;
+ addXP(10);
+ alert("🎁 Daily bonus: 100 Coins!");
+ update();
+}
+function renderRewards(){
+ let box=document.getElementById("rewardlist");
+ box.innerHTML="";
+ gifts.forEach((g,i)=>{
+ let unlocked=data.level>=i+1;
+ let div=document.createElement("div");
+ div.className="reward";
+ div.innerHTML=`
+ <div class="icon">${g[0]}</div>
+ <div class="info"><b>LEVEL ${i+1} • ${g[1]}</b>
+ <small>${unlocked?"Unlocked":"Reach level "+(i+1)}</small></div>
+ <button ${unlocked?"":"disabled"}> ${unlocked?"UNLOCKED":"LOCKED"} </button>`;
+ box.appendChild(div);
+ });
+}
+function renderVIP(){
+ let box=document.getElementById("viplist");
+ box.innerHTML="";
+ let names=["Bronze","Silver","Gold","Platinum","Ruby","Emerald","Diamond","Legend","Royal","King"];
+ names.forEach((n,i)=>{
+ let div=document.createElement("div");
+ div.className="vip";
+ div.innerHTML=`
+ <div class="vipicon">${["🥉","🥈","🥇","💠","❤️","💚","💎","🌟","👑","🐉"][i]}</div>
+ <div class="vipinfo"><b>VIP ${i+1} • ${n}</b>
+ <small>${i<3?"Special Profile Frame":i<6?"Exclusive Wings":"Legendary Royal Items"}</small>
+ <small>${i+1===data.vip?"YOUR CURRENT VIP": "Membership Tier "+(i+1)}</small>
+ </div>
+ <button onclick="buyVIP(${i+1})">${i+1<=data.vip?"ACTIVE":"VIEW"}</button>`;
+ box.appendChild(div);
+ });
+}
+function buyVIP(n){
+ alert("VIP "+n+" purchase system will be connected to secure payment later. No payment has been taken.");
+}
+function renderShop(){
+ let box=document.getElementById("shoplist");
+ box.innerHTML="";
+ shop.forEach((s,i)=>{
+ let owned=data.owned.includes(s[1]);
+ let div=document.createElement("div");
+ div.className="reward";
+ div.innerHTML=`
+ <div class="icon">${s[0]}</div>
+ <div class="info"><b>${s[1]}</b><small>🪙 ${s[2]} Coins</small></div>
+ <button ${owned?"disabled":""} onclick="buy(${i})">${owned?"OWNED":"BUY"}</button>`;
+ box.appendChild(div);
+ });
+}
+function buy(i){
+ let s=shop[i];
+ if(data.owned.includes(s[1]))return;
+ if(data.coins<s[2]){
+  alert("Not enough Coins!");
+  return;
+ }
+ data.coins-=s[2];
+ data.owned.push(s[1]);
+ alert("🎉 "+s[1]+" unlocked!");
+ update();
+}
+function renderItems(){
+ let box=document.getElementById("items");
+ box.innerHTML="";
+ data.owned.forEach(x=>{
+ let p=document.createElement("div");
+ p.className="reward";
+ p.innerHTML="<div class='icon'>🎁</div><b>"+x+"</b>";
+ box.appendChild(p);
+ });
+}
+function show(id,btn){
+ document.querySelectorAll(".container>section").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}
+load();
+update();
+</script>
+</body>
+</html>
